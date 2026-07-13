@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Finder - AI Jobs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: white;
+            padding: 30px 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 16px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        button.active {
+            background: #28a745;
+        }
+
+        .keyword-filter {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .keyword-tag {
+            padding: 8px 12px;
+            background: #e9ecef;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .keyword-tag:hover {
+            background: #dee2e6;
+        }
+
+        .keyword-tag.selected {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+
+        .job-card {
+            padding: 15px;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .job-card:hover {
+            background: #f8f9fa;
+            border-color: #007bff;
+            box-shadow: 0 2px 8px rgba(0,123,255,0.15);
+        }
+
+        .job-title {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 5px;
+            color: #007bff;
+        }
+
+        .company-name {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .job-description {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .job-meta {
+            display: flex;
+            gap: 10px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .contact-card {
+            padding: 12px;
+            background: #f8f9fa;
+            border-left: 3px solid #28a745;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+
+        .contact-name {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .contact-title {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 6px;
+        }
+
+        .contact-links {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .contact-links a {
+            font-size: 11px;
+            padding: 4px 8px;
+            background: white;
+            color: #007bff;
+            border: 1px solid #007bff;
+            border-radius: 3px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .contact-links a:hover {
+            background: #007bff;
+            color: white;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #007bff;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 AI Job Finder</h1>
+            <p>Find relevant AI/ML jobs based on your skills</p>
+
+            <div class="filters">
+                <button onclick="searchJobs()">🔍 Search Jobs</button>
+                <button onclick="toggleAllKeywords()">Select All Keywords</button>
+            </div>
+
+            <div class="keyword-filter" id="keywordFilter">
+                <!-- Keywords will be populated here -->
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="section">
+                <h2>💼 Job Listings</h2>
+                <div id="jobsList">
+                    <div class="empty-state">Click "Search Jobs" to find opportunities</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>👥 Hiring Contacts</h2>
+                <div id="contactsList">
+                    <div class="empty-state">Select a job to see hiring contacts</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="jobModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const KEYWORDS = [
+            'LLM',
+            'RAG',
+            'Python',
+            'LangGraph',
+            'FastAPI',
+            'Kubernetes',
+            'Machine Learning',
+            'PostgreSQL',
+            'Cloud',
+            'TypeScript'
+        ];
+
+        let selectedKeywords = new Set(KEYWORDS);
+        let currentJobs = [];
+        let currentJobIndex = -1;
+
+        function initKeywords() {
+            const filter = document.getElementById('keywordFilter');
+            KEYWORDS.forEach(keyword => {
+                const tag = document.createElement('span');
+                tag.className = 'keyword-tag selected';
+                tag.textContent = keyword;
+                tag.onclick = () => toggleKeyword(keyword, tag);
+                filter.appendChild(tag);
+            });
+        }
+
+        function toggleKeyword(keyword, element) {
+            if (selectedKeywords.has(keyword)) {
+                selectedKeywords.delete(keyword);
+                element.classList.remove('selected');
+            } else {
+                selectedKeywords.add(keyword);
+                element.classList.add('selected');
+            }
+        }
+
+        function toggleAllKeywords() {
+            const tags = document.querySelectorAll('.keyword-tag');
+            if (selectedKeywords.size === KEYWORDS.length) {
+                selectedKeywords.clear();
+                tags.forEach(tag => tag.classList.remove('selected'));
+            } else {
+                selectedKeywords = new Set(KEYWORDS);
+                tags.forEach(tag => tag.classList.add('selected'));
+            }
+        }
+
+        async function searchJobs() {
+            if (selectedKeywords.size === 0) {
+                alert('Please select at least one keyword');
+                return;
+            }
+
+            const jobsList = document.getElementById('jobsList');
+            jobsList.innerHTML = '<div class="loading"><div class="spinner"></div><p>Scraping live jobs from LinkedIn... this can take up to a minute</p></div>';
+
+            try {
+                const response = await fetch('/api/search-jobs', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        keywords: Array.from(selectedKeywords)
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.details || data.error || 'Unknown error');
+                }
+
+                currentJobs = data.jobs || [];
+
+                if (currentJobs.length === 0) {
+                    jobsList.innerHTML = '<div class="empty-state">No jobs found. Try different keywords.</div>';
+                    return;
+                }
+
+                displayJobs(currentJobs);
+            } catch (error) {
+                console.error('Error searching jobs:', error);
+                jobsList.innerHTML = `<div class="empty-state">Error searching jobs: ${error.message}</div>`;
+            }
+        }
+
+        function displayJobs(jobs) {
+            const jobsList = document.getElementById('jobsList');
+            jobsList.innerHTML = '';
+
+            jobs.forEach((job, index) => {
+                const jobCard = document.createElement('div');
+                jobCard.className = 'job-card';
+                jobCard.innerHTML = `
+                    <div class="job-title">${job.title}</div>
+                    <div class="company-name">${job.company}</div>
+                    <div class="job-description">${job.description.substring(0, 100)}...</div>
+                    <div class="job-meta">
+                        <span>📍 ${job.location}</span>
+                        <span>💰 ${job.salary || 'Not listed'}</span>
+                    </div>
+                `;
+                jobCard.onclick = () => showJobDetails(job, index);
+                jobsList.appendChild(jobCard);
+            });
+        }
+
+        async function showJobDetails(job, index) {
+            currentJobIndex = index;
+            const contactsList = document.getElementById('contactsList');
+            contactsList.innerHTML = '<div class="loading"><div class="spinner"></div><p>Finding hiring contacts...</p></div>';
+
+            try {
+                const response = await fetch('/api/get-contacts', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        company: job.company,
+                        jobTitle: job.title
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.details || data.error || 'Unknown error');
+                }
+
+                displayContacts(data.contacts || []);
+            } catch (error) {
+                console.error('Error fetching contacts:', error);
+                contactsList.innerHTML = `<div class="empty-state">Error loading contacts: ${error.message}</div>`;
+            }
+
+            // Show job details in modal
+            const modalContent = document.getElementById('modalContent');
+            modalContent.innerHTML = `
+                <h2>${job.title}</h2>
+                <p><strong>${job.company}</strong></p>
+                <p><strong>Location:</strong> ${job.location}</p>
+                <p><strong>Salary:</strong> ${job.salary || 'Not listed'}</p>
+                <h3>Description</h3>
+                <p>${job.description}</p>
+                <p><a href="${job.url}" target="_blank">View Job on Site →</a></p>
+            `;
+            document.getElementById('jobModal').style.display = 'block';
+        }
+
+        function displayContacts(contacts) {
+            const contactsList = document.getElementById('contactsList');
+            contactsList.innerHTML = '';
+
+            if (contacts.length === 0) {
+                contactsList.innerHTML = '<div class="empty-state">No contacts found for this company.</div>';
+                return;
+            }
+
+            contacts.forEach(contact => {
+                const contactCard = document.createElement('div');
+                contactCard.className = 'contact-card';
+                contactCard.innerHTML = `
+                    <div class="contact-name">${contact.name}</div>
+                    <div class="contact-title">${contact.title}</div>
+                    <div class="contact-links">
+                        ${contact.linkedin ? `<a href="${contact.linkedin}" target="_blank">LinkedIn</a>` : ''}
+                        ${contact.email ? `<a href="mailto:${contact.email}">Email</a>` : ''}
+                    </div>
+                `;
+                contactsList.appendChild(contactCard);
+            });
+        }
+
+        function closeModal() {
+            document.getElementById('jobModal').style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('jobModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Initialize on load
+        initKeywords();
+    </script>
+</body>
+</html>
